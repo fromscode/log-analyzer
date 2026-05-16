@@ -1,0 +1,27 @@
+Incident ID: INC-101
+Service: PaymentGateway
+Error Code: 504
+Description: Payment Gateway is throwing a 504 Gateway Timeout error on db-replica-04.
+Root Cause: Stale connection state within the associated caching layer locking the database connection pool.
+Resolution: Restart the `redis-cache` instance associated with the payment gateway. Monitor db-replica-04 latency metrics post-restart to ensure recovery.
+
+Incident ID: INC-102
+Service: UserAuthentication
+Error Code: 429
+Description: High volume of 429 Too Many Requests errors causing login failures for legitimate users.
+Root Cause: A coordinated credential stuffing attack from a specific IP subnet overwhelmed the rate limiter.
+Resolution: Identify the offending IP subnet in Datadog and block it temporarily via the WAF (Web Application Firewall). Scale up Auth replicas to handle the backlog.
+
+Incident ID: INC-103
+Service: ImageProcessor
+Error Code: None / OOM Killed
+Description: ImageProcessor microservice containers are continuously crashing and restarting. 500 errors returned to frontend.
+Root Cause: A memory leak in the newly deployed image resizing library triggered when processing corrupted PDF uploads.
+Resolution: Rollback ImageProcessor deployment to the previous stable version (v2.4.1). Purge the dead-letter queue of the corrupted files.
+
+Incident ID: INC-104
+Service: FrontendRouting
+Error Code: 502
+Description: Entire web application is returning 502 Bad Gateway.
+Root Cause: The SSL certificate on the primary Nginx load balancer expired, severing the secure connection to the backend microservices.
+Resolution: Trigger the automated cert-manager runbook to renew the Let's Encrypt certificate. Gracefully reload the Nginx ingress controllers.
