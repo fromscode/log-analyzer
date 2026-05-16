@@ -24,12 +24,14 @@ def run_investigation(issue: str):
         
         Before providing an action plan, you should always do a search of the past incidents of this incident to provide a tailored action plan.
         
+        If the issue is outside the scope of SRE, then just reply politely in a sentence about how you cannot help the user with that query
+        
         Issue: {issue}
     """
     
     prompt = PromptTemplate(input_variables=['issue'], template=template)
     
-    result = agent_executor.invoke({"messages" : [prompt.format(issue="issue")]})
+    result = agent_executor.invoke({"messages" : [prompt.format(issue=issue)]})
     
     return result["messages"][-1].content[0]['text']
 
