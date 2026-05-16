@@ -1,9 +1,14 @@
 from langchain_core.tools import tool
 
+from vector_store import main
+
 @tool
 def search_incident_history(query: str) -> str:
     """
-        This function takes an input query and searches a db for past incidents of similar SRE incidents and possible solutions
+        This tool takes takes an error and searches for past incidents of that error to get more context about the error and to be able to provide a better solution
     """
-    
-    return "Historical fix found: When db-replica-04 fails with 504, you must restart the redis-cache."
+    print(f"Checking past history")
+    return "\n\n".join([doc.page_content for doc in main().similarity_search(query, k=1)])
+
+if __name__ == "__main__":
+    print([doc.page_content for doc in main().similarity_search("502 Error", k=1)])
